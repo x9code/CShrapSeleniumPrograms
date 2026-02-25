@@ -1,0 +1,8 @@
+{
+  "AppSettings": {
+    "browser": "chrome",
+    "url": "https://driveplayer.online",
+    "implicitwait": 10,
+    "env": "qa"
+  }
+}
