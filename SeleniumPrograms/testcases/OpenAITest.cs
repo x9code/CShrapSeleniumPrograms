@@ -11,11 +11,12 @@ namespace SeleniumPrograms.testcases
 {
     internal class OpenAITest
     {
-        // Get API key securely
-        static string GEMINI_API_KEY = "AIzaSyC0QDi_xVwrLWnTzmShbtVBc5OIxrO-Kbw";
-
         public static async Task<string> GetAIEnhancedXPath(string elementDescription)
         {
+            string apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("Set the GEMINI_API_KEY environment variable before running this demo.");
+
             using (HttpClient client = new HttpClient())
             {
                 string prompt = $"Generate a reliable XPath for this element: {elementDescription}. Only return XPath.";
@@ -38,12 +39,11 @@ namespace SeleniumPrograms.testcases
                     }
                 };
 
-                var content = new StringContent(json.ToString(), Encoding.UTF8, "application/json");
-
-                // ✅ FIXED ENDPOINT (v1beta)
-                var response = await client.PostAsync(
-                    $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}",content);
-
+                using var request = new HttpRequestMessage(
+                    HttpMethod.Post, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent");
+                request.Headers.Add("x-goog-api-key", apiKey);
+                request.Content = new StringContent(json.ToString(), Encoding.UTF8, "application/json");
+                using var response = await client.SendAsync(request);
 
                 string responseData = await response.Content.ReadAsStringAsync();
 
